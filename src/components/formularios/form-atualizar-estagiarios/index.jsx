@@ -12,11 +12,11 @@ export function FormAtualizarEstagiarios({ id, estagiario }) {
     const [formData, setFormData] = useState({
         nome: estagiario.nome,                  // era nomeCompleto
         cargo: 'estagiário',
-        setor: estagiario.setor,
+        secretaria_lotacao: estagiario.secretaria_lotacao,
         entrada: estagiario.horario_entrada,               // era horarioEntrada
         saida: estagiario.horario_saida,                 // era horarioSaida
-        feriasinicio: '',
-        feriasfinal: '',
+        recessoinicio: '',
+        recessofinal: '',
         // Campos não usados pelo backend:
         // servicoMilitar: '',
         // condicaoJuridica: '',
@@ -45,12 +45,12 @@ export function FormAtualizarEstagiarios({ id, estagiario }) {
                 Object.entries({
                     nome: formData.nome.toUpperCase(),
                     cargo: formData.cargo.toUpperCase(),
-                    setor: formData.setor.toUpperCase(),
+                    secretaria_lotacao: formData.secretaria_lotacao.toUpperCase(),
                     horario: `${formData.entrada}-${formData.saida}`,
                     entrada: formData.entrada,
                     saida: formData.saida,
-                    feriasinicio: formData.feriasinicio,
-                    feriasfinal: formData.feriasfinal,
+                    recessoinicio: formData.feriasinicio,
+                    recessofinal: formData.feriasfinal,
                 }).filter(([_, value]) => value !== '')
             );
 
@@ -67,7 +67,7 @@ export function FormAtualizarEstagiarios({ id, estagiario }) {
             setFormData({
                 nome: '',
                 cargo: '',
-                setor: '',
+                secretaria_lotacao: '',
                 horario: '',
                 entrada: '',
                 saida: '',
@@ -120,11 +120,11 @@ export function FormAtualizarEstagiarios({ id, estagiario }) {
                         />
                     </div>
                     <div>
-                        <label htmlFor="setor" className='form__dialog__label'>Setor*</label>
+                        <label htmlFor="secretaria_lotacao" className='form__dialog__label'>Secretaria/Lotacao*</label>
                         <input
                             type="text"
-                            name="setor"
-                            id="setor"
+                            name="secretaria_lotacao"
+                            id="secretaria_lotacao"
                             className='form__dialog__input'
                             placeholder='ASCOM'
                             title={'\n\nNão é permitido números'}
@@ -169,24 +169,24 @@ export function FormAtualizarEstagiarios({ id, estagiario }) {
                     </div>
                     <div className='container__inputs__horario'>
                         <div>
-                            <label htmlFor="feriasinicio" className='form__dialog__label'>Ferias Início</label>
+                            <label htmlFor="recessoinicio" className='form__dialog__label'>Recesso Início</label>
                             <input
                                 type="date"
-                                name="feriasinicio"
-                                id="feriasinicio"
+                                name="recessoinicio"
+                                id="recessoinicio"
                                 className='form__dialog__input'
-                                value={formData.feriasinicio}
+                                value={formData.recessoinicio}
                                 onChange={handleInputChange}
                             />
                         </div>
                         <div>
-                            <label htmlFor="feriasfinal" className='form__dialog__label'>Ferias Final</label>
+                            <label htmlFor="recessofinal" className='form__dialog__label'>Recesso Final</label>
                             <input
                                 type="date"
-                                name="feriasfinal"
-                                id="feriasfinal"
+                                name="recessofinal"
+                                id="recessofinal"
                                 className='form__dialog__input'
-                                value={formData.feriasfinal}
+                                value={formData.recessofinal}
                                 onChange={handleInputChange}
                             />
                         </div>

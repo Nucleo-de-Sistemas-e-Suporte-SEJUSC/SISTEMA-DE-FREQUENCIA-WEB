@@ -21,7 +21,7 @@ export function FormCadastrarFuncionarios({ setUploadData, setIsDialogFuncionari
         sexo: '',
         titulo_eleitor: '',        // era tituloEleitor
         cargo: '',
-        setor: '',
+        secretaria_lotacao: '',
         entrada: '',               // era horarioEntrada
         saida: '',                 // era horarioSaida
         data_admissao: '',
@@ -62,7 +62,7 @@ export function FormCadastrarFuncionarios({ setUploadData, setIsDialogFuncionari
                 sexo: formData.sexo.toUpperCase(),
                 titulo_eleitor: formData.titulo_eleitor,
                 cargo: formData.cargo.toUpperCase(),
-                setor: formData.setor.toUpperCase(),
+                secretaria_lotacao: formData.secretaria_lotacao.toUpperCase(),
                 horario: `${formData.entrada}-${formData.saida}`,
                 entrada: formData.entrada,
                 saida: formData.saida,
@@ -96,7 +96,7 @@ export function FormCadastrarFuncionarios({ setUploadData, setIsDialogFuncionari
                 sexo: '',
                 titulo_eleitor: '',
                 cargo: '',
-                setor: '',
+                secretaria_lotacao: '',
                 horario: '',
                 entrada: '',
                 saida: '',
@@ -172,7 +172,7 @@ export function FormCadastrarFuncionarios({ setUploadData, setIsDialogFuncionari
                             <option value="">Selecione</option>
                             <option value="solteiro">SOLTEIRO</option>
                             <option value="casado">CASADO</option>
-                            <option value="divorcido">DIVORCIADO</option>
+                            <option value="divorciado">DIVORCIADO</option>
                             <option value="viuvo">VIUVO</option>
                         </select>
                     </div>
@@ -301,15 +301,15 @@ export function FormCadastrarFuncionarios({ setUploadData, setIsDialogFuncionari
                         />
                     </div>
                     <div>
-                        <label htmlFor="setor" className='form__dialog__label'>Setor*</label>
+                        <label htmlFor="secretaria_lotacao" className='form__dialog__label'>Secretaria/Lotacao*</label>
                         <input
                             type="text"
-                            name="setor"
-                            id="setor"
+                            name="secretaria_lotacao"
+                            id="secretaria_lotacao"
                             className='form__dialog__input'
                             placeholder='ASCOM'
                             title={'\n\nNão é permitido números'}
-                            value={formData.setor}
+                            value={formData.secretaria_lotacao}
                             onChange={handleInputChange}
                             maxLength={70}
                             required

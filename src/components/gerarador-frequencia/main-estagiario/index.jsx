@@ -27,28 +27,34 @@ export function MainEstagiario() {
     async function pegaEstagiariosAPI() {
         const dados = await api.get("/estagiarios")
         const { estagiarios } = await dados.data
-        setEstagiarios(estagiarios)
-        setEstagiariosFiltrados(estagiarios) // Inicializa com todos os estagiários
+        setEstagiarios(estagiarios || []) // Garante que é array
+        setEstagiariosFiltrados(estagiarios || []) // Inicializa com todos os estagiários
     }
 
     // Busca setores da API
     async function pegaSetoresAPI() {
         const dados = await api.get("/setor/estagiarios")
         const { setores } = await dados.data
-        setSetores(setores)
-        setSetoresFiltrados(setores) // Inicializa com todos os setores
+        setSetores(setores || []) // Garante que é array
+        setSetoresFiltrados(setores || []) // Inicializa com todos os setores
     }
 
-    // Filtra estagiários por nome
-    function filtrarEstagiarios(nome) {
-        if (!nome) {
-            setEstagiariosFiltrados(estagiarios)
-            return
+    // --- CORREÇÃO 1: Função de filtro atualizada ---
+    // Filtra estagiários por nome E/OU setor
+    function filtrarEstagiarios(nome, setor) {
+        let filtrados = [...estagiarios];
+
+        if (nome) {
+            filtrados = filtrados.filter(estagiario =>
+                (estagiario.nome || '').toLowerCase().includes(nome.toLowerCase())
+            )
         }
 
-        const filtrados = estagiarios.filter(estagiario =>
-            estagiario.nome.toLowerCase().includes(nome.toLowerCase())
-        )
+        if (setor) {
+            filtrados = filtrados.filter(estagiario =>
+                (estagiario.secretaria_lotacao || '').toLowerCase().includes(setor.toLowerCase())
+            )
+        }
         setEstagiariosFiltrados(filtrados)
     }
 
@@ -60,19 +66,25 @@ export function MainEstagiario() {
         }
 
         const filtrados = setores.filter(setor =>
-            setor.lotacao.toLowerCase().includes(nomeSetor.toLowerCase())
+            (setor.lotacao || '').toLowerCase().includes(nomeSetor.toLowerCase()) // 'lotacao' está correto aqui
         )
         setSetoresFiltrados(filtrados)
     }
 
+    // --- CORREÇÃO 2: 'arquivarEstagiarioAPI' atualizada ---
     async function arquivarEstagiarioAPI(idEstagiario) {
         try {
             setIsLoading(true)
             const resposta = await api.patch(`/estagiarios/${idEstagiario}/arquivar`)
             const { mensagem, estagiario_arquivado: estagiarioArquivado } = await resposta.data
+
+            // Pega o nome correto do setor (novo ou antigo) para o log
+            const nomeSetor = estagiarioArquivado.secretaria_lotacao || estagiarioArquivado.setor;
+
             return {
                 mensagem,
-                estagiarioArquivado
+                // Retorna o objeto com a chave 'setor' que o CardFuncionarios espera
+                estagiarioArquivado: { ...estagiarioArquivado, setor: nomeSetor } 
             }
         } catch (e) {
             console.error("Error => ", e)
@@ -119,10 +131,11 @@ export function MainEstagiario() {
     };
 
 
+    // --- CORREÇÃO 3: useEffect atualizado ---
     // Atualiza lista de estagiários filtrados quando o filtro ou lista original muda
     useEffect(() => {
-        filtrarEstagiarios(filtroNomes)
-    }, [filtroNomes, estagiarios])
+        filtrarEstagiarios(filtroNomes, filtroSetor) // Passa os dois filtros
+    }, [filtroNomes, filtroSetor, estagiarios]) // Escuta os dois filtros
 
     // Atualiza lista de setores filtrados quando o filtro ou lista original muda
     useEffect(() => {
@@ -137,12 +150,16 @@ export function MainEstagiario() {
 
     function handleFiltro(event) {
         setFiltro(event.target.value)
+        // Limpa filtros ao trocar
+        setFiltroNomes("")
+        setFiltroSetor("")
     }
 
     function handleMesEscolhido(event) {
         setMesEscolhido(event.target.value)
     }
 
+    // (Função duplicada mantida como no original)
     function filtrarSetores(termo) {
         if (!termo) {
             setSetoresFiltrados(setores)
@@ -261,7 +278,7 @@ export function MainEstagiario() {
                 return true;
             } else {
                 alert("Erro ao gerar o arquivo ZIP.");
-                console.error(error);
+                console.error(responseGeracao.data); // Corrigido
                 return false;
             }
         } catch (e) {
@@ -362,7 +379,6 @@ export function MainEstagiario() {
                                 value={filtroSetor}
                                 onChange={(e) => {
                                     setFiltroSetor(e.target.value)
-                                    // A filtragem agora é feita no useEffect
                                 }}
                             />
                         </div>
@@ -384,7 +400,21 @@ export function MainEstagiario() {
                                 value={filtroNomes}
                                 onChange={e => {
                                     setFiltroNomes(e.target.value)
-                                    // A filtragem agora é feita no useEffect
+                                }}
+                            />
+                        </div>
+
+                        {/* --- CORREÇÃO 4: Input de filtro por setor adicionado --- */}
+                        <div className="filtros__container">
+                            <input
+                                type="search"
+                                name="setor_estagiario" // Nome diferente para evitar conflito
+                                id="setor_estagiario"
+                                placeholder="Pesquisa pelo setor"
+                                className="filtros__input"
+                                value={filtroSetor}
+                                onChange={e => {
+                                    setFiltroSetor(e.target.value)
                                 }}
                             />
                         </div>
@@ -416,10 +446,10 @@ export function MainEstagiario() {
                         <CardFuncionarios
                             identificador={'estagiario'}
                             key={setor.id}
-                            nome={setor.lotacao}
-                            id={setor.id}
+                            nome={setor.lotacao} // Correto (vem da API como 'lotacao')
+                            id={setor.id} // Correto (vem da API como 'id')
                             quantidadeServidores={setor.quantidade}
-                            isChecked={!!checkedSetores[setor.id]}
+                            isChecked={!!checkedSetores[setor.lotacao]} // Correção: usar lotacao como valor
                             onChecked={() => handleCheckboxChange(setor.id, "setor", setor.lotacao)}
                         />
                     ))}

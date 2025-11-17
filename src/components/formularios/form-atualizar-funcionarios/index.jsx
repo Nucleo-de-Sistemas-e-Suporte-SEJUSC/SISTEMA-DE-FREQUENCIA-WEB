@@ -10,10 +10,6 @@ export function FormAtualizarFuncionarios({ id, servidor }) {
     // Estado para cada campo do formulário
     //console.log(servidor.feriasfinal)
 
-    const [beneficiarios, setBeneficiarios] = useState([
-        { nome: '', parentesco: '', data_nascimento: '' }
-    ])
-
     const [formData, setFormData] = useState({
         nome: servidor.nome,                  // era nomeCompleto
         matricula: servidor.matricula,
@@ -27,8 +23,10 @@ export function FormAtualizarFuncionarios({ id, servidor }) {
         sexo: servidor.sexo,
         titulo_eleitor: servidor.titulo_eleitor,        // era tituloEleitor
         cargo: servidor.cargo,
-        setor: servidor.setor,
-        beneficiarios: beneficiarios,
+        ecretaria_lotacao: servidor.ecretaria_lotacao,
+        beneficiarios: [
+            { nome: '', parentesco: '', data_nascimento: '' }
+        ],
         entrada: servidor.horarioentrada.split(":").slice(0, 2).join(":"),               // era horarioEntrada
         saida: servidor.horariosaida.split(":").slice(0, 2).join(":"),                 // era horarioSaida
         data_admissao: servidor.data_admissao,
@@ -44,13 +42,24 @@ export function FormAtualizarFuncionarios({ id, servidor }) {
     });
 
     const handleChange = (index, field, value) => {
-        const updated = [...beneficiarios]
-        updated[index][field] = value
-        setBeneficiarios(updated)
+        setFormData((prevData) => {
+            const updated = [...prevData.beneficiarios]
+            updated[index][field] = value
+            return {
+                ...prevData,
+                beneficiarios: updated
+            }
+        })
     }
 
     const handleAdd = () => {
-        setBeneficiarios([...beneficiarios, { nome: '', parentesco: '', data_nascimento: '' }])
+        setFormData((prevData) => ({
+            ...prevData,
+            beneficiarios: [
+                ...prevData.beneficiarios,
+                { nome: '', parentesco: '', data_nascimento: '' }
+            ]
+        }))
     }
 
     // Função para atualizar o estado quando os inputs mudam
@@ -81,14 +90,15 @@ export function FormAtualizarFuncionarios({ id, servidor }) {
                     sexo: formData.sexo.toUpperCase(),
                     titulo_eleitor: formData.titulo_eleitor,
                     cargo: formData.cargo.toUpperCase(),
-                    setor: formData.setor.toUpperCase(),
+                    ecretaria_lotacao: formData.ecretaria_lotacao.toUpperCase(),
                     horario: `${formData.entrada}-${formData.saida}`,
                     horarioentrada: formData.entrada,
                     horariosaida: formData.saida,
                     data_admissao: formData.data_admissao,
                     feriasinicio: formData.feriasinicio,
                     feriasfinal: formData.feriasfinal,
-                    beneficiarios: formData.beneficiarios.length > 0 ? formData.beneficiarios : undefined
+                    beneficiarios: formData.beneficiarios
+                        .filter(b => b.nome !== '' && b.parentesco !== '' && b.data_nascimento !== ''),
                 }).filter(([_, value]) => value !== '')
             );
 
@@ -114,6 +124,9 @@ export function FormAtualizarFuncionarios({ id, servidor }) {
                 titulo_eleitor: '',
                 cargo: '',
                 setor: '',
+                beneficiarios: [
+                    { nome: '', parentesco: '', data_nascimento: '' }
+                ],
                 entrada: '',
                 saida: '',
                 data_admissao: '',
@@ -304,21 +317,21 @@ export function FormAtualizarFuncionarios({ id, servidor }) {
                         />
                     </div>
                     <div>
-                        <label htmlFor="setor" className='form__dialog__label'>Setor</label>
+                        <label htmlFor="secretaria_lotacao" className='form__dialog__label'>Secretaria/Lotação</label>
                         <input
                             type="text"
-                            name="setor"
-                            id="setor"
+                            name="secretaria_lotacao"
+                            id="secretaria_lotacao"
                             className='form__dialog__input'
                             placeholder='ASCOM'
                             title={'\n\nNão é permitido números'}
-                            value={formData.setor}
+                            value={formData.secretaria_lotacao}
                             onChange={handleInputChange}
                             maxLength={70}
                         />
                     </div>
                     <div>
-                        {beneficiarios.map((beneficiario, index) => (
+                        {formData.beneficiarios.map((beneficiario, index) => (
                             <div key={index}>
                                 <h3 className='form__dialog__label'>Beneficiarios</h3>
                                 <label htmlFor="nome_beneficiario" className='form__dialog__label'>Nome</label>

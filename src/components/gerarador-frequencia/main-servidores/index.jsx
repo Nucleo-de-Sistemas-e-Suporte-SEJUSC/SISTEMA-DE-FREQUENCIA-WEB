@@ -35,7 +35,7 @@ export function MainServidores() {
 				return true;
 			} else {
 				alert("erro ao gerar arquivo zip.");
-				console.log(error);
+				console.log(responseGeracao.data); // Corrigido
 				return false;
 			}
 		} catch (e) {
@@ -169,10 +169,17 @@ export function MainServidores() {
 			const resposta = await api.patch(`/servidores/${idServidor}/arquivar`)
 			const { mensagem, servidor_arquivado: servidorArquivado } = await resposta.data
 
+            // --- ALTERAÇÃO AQUI ---
+            // O backend retorna 'secretaria_lotacao'. O CardFuncionarios espera 'setor' no log.
+            // Esta alteração garante que o CardFuncionarios receba o que espera.
 			return {
 				mensagem,
-				servidorArquivado
+				servidorArquivado: {
+                    ...servidorArquivado,
+                    setor: servidorArquivado.secretaria_lotacao || servidorArquivado.setor
+                }
 			}
+            // --- FIM DA ALTERAÇÃO ---
 		} catch (e) {
 			console.error("Error => ", e)
 		} finally {
@@ -285,7 +292,7 @@ export function MainServidores() {
 					{setores.setoresFiltrados.map(setor => (
 						<CardFuncionarios
 							key={setor.id}
-							nome={setor.setor}
+							nome={setor.setor} // Correto - A API /buscar_setor retorna 'setor'
 							id={setor.setor}
 							quantidadeServidores={setor.quantidade}
 							isChecked={!!checkedSetores[setor.setor]}
@@ -304,7 +311,7 @@ export function MainServidores() {
 								type="search"
 								name="servidor"
 								id="servidor"
-								placeholder="Pesquisa pelo servidor"
+								placeholder="Pesquisa pelo servidor ou setor" // <-- ALTERAÇÃO AQUI
 								className="filtros__input"
 								value={opcoesDeFiltro.searchFiltro}
 								onChange={({ target }) => handleSearchChange(target)}

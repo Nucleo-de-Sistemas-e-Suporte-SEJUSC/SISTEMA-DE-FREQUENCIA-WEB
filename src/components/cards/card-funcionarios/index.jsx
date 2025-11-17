@@ -34,7 +34,8 @@ export function CardFuncionarios(props) {
 					icon: false
 				})
 
-				await historicoLogsArquivar(usuario, servidorArquivado.nome, servidorArquivado.setor)
+                // LINHA ALTERADA AQUI
+				await historicoLogsArquivar(usuario, servidorArquivado.nome, servidorArquivado.secretaria_lotacao)
 				window.location.reload()
 			} catch (error) {
 				console.error(error)
@@ -52,7 +53,8 @@ export function CardFuncionarios(props) {
 					icon: false
 				})
 
-				await historicoLogsArquivar(usuario, estagiarioArquivado.nome, estagiarioArquivado.setor)
+                // E LINHA ALTERADA AQUI
+				await historicoLogsArquivar(usuario, estagiarioArquivado.nome, estagiarioArquivado.secretaria_lotacao)
 				window.location.reload()
 			} catch (error) {
 				console.error(error)

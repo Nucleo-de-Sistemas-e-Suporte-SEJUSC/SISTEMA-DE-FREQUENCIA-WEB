@@ -11,11 +11,11 @@ export function FormCadastrarEstagiarios({ setUploadData, setIsDialogEstagiarios
     const [formData, setFormData] = useState({
         nome: '',                  // era nomeCompleto
         cargo: 'estagiário',
-        setor: '',
+        secretaria_lotacao: '',
         entrada: '',               // era horarioEntrada
         saida: '',                 // era horarioSaida
-        feriasinicio: '',
-        feriasfinal: '',
+        recessoinicio: '',
+        recessofinal: '',
         // Campos não usados pelo backend:
         // servicoMilitar: '',
         // condicaoJuridica: '',
@@ -42,7 +42,7 @@ export function FormCadastrarEstagiarios({ setUploadData, setIsDialogEstagiarios
             const response = await api.post("/estagiarios", {
                 nome: formData.nome.toUpperCase(),
                 cargo: formData.cargo.toUpperCase(),
-                setor: formData.setor.toUpperCase(),
+                secretaria_lotacao: formData.secretaria_lotacao.toUpperCase(),
                 horario: `${formData.entrada}-${formData.saida}`,
                 entrada: formData.entrada,
                 saida: formData.saida,
@@ -65,7 +65,7 @@ export function FormCadastrarEstagiarios({ setUploadData, setIsDialogEstagiarios
             setFormData({
                 nome: '',
                 cargo: '',
-                setor: '',
+                secretaria_lotacao: '',
                 horario: '',
                 entrada: '',
                 saida: '',
@@ -120,11 +120,11 @@ export function FormCadastrarEstagiarios({ setUploadData, setIsDialogEstagiarios
                         />
                     </div>
                     <div>
-                        <label htmlFor="setor" className='form__dialog__label'>Setor*</label>
+                        <label htmlFor="secretaria_lotacao" className='form__dialog__label'>Secretaria/Lotacao*</label>
                         <input
                             type="text"
-                            name="setor"
-                            id="setor"
+                            name="secretaria_lotacao"
+                            id="secretaria_lotacao"
                             className='form__dialog__input'
                             placeholder='ASCOM'
                             title={'\n\nNão é permitido números'}

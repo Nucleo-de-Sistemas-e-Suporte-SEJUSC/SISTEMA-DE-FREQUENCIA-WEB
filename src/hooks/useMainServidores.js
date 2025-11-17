@@ -58,49 +58,47 @@ export function useMainServidores() {
 	useEffect(() => {
 		const buscaListaDeServidoresApi = async () => {
 			try {
-
-				const resposta = await api.get(`/servidores`, {
-					params: {
-						nome: filtroNomes
-					}
-				})
-				const servidores = resposta.data.servidores
+                // ALTERAÇÃO: Removemos os params para buscar TODOS os servidores
+				const resposta = await api.get(`/servidores`) 
+				const servidores = resposta.data.servidores || [] // Garante que é um array
 				setServidores(() => ({
 					todosServidores: servidores,
 					servidoresFiltrados: servidores
 				}))
 			} catch (error) {
 				console.log("Erro ao buscar servidores", error)
+                setServidores(() => ({ // Garante que não quebre em caso de 404
+					todosServidores: [],
+					servidoresFiltrados: []
+				}))
 			}
 		}
 
 		buscaListaDeServidoresApi()
-	}, [])
+	}, []) // O filtroNomes foi removido das dependências
 
 	const handleCheckboxChange = (target) => {
-		setOpcoesDeFiltro((prev) => ({ ...prev, checkboxFiltro: target.value }))
+		setOpcoesDeFiltro((prev) => ({ 
+            ...prev, 
+            checkboxFiltro: target.value,
+            searchFiltro: '' // Limpa o filtro ao trocar
+        }))
+        // Reseta as listas filtradas ao trocar
+        setSetores(prev => ({ ...prev, setoresFiltrados: prev.todosSetores }));
+        setServidores(prev => ({ ...prev, servidoresFiltrados: prev.todosServidores }));
 	}
 
 	const handleSearchChange = (target) => {
+        const searchTerm = target.value.toLowerCase();
+
 		setOpcoesDeFiltro((prev) => ({
 			...prev, searchFiltro: target.value
 		}))
 
-		if (!target.value) {
-			setSetores(prev => ({
-				...prev,
-				todosSetores: setores.todosSetores
-			}));
-			setServidores(prev => ({
-				...prev,
-				todosServidores: servidores.todosServidores
-			}))
-			return;
-		}
-
 		if (opcoesDeFiltro.checkboxFiltro === 'setor') {
 			const setoresFiltrados = setores.todosSetores.filter(setor =>
-				setor.setor.toLowerCase().includes(target.value.toLowerCase())
+                // A API /buscar_setor retorna 'setor', então isso está correto.
+				setor.setor.toLowerCase().includes(searchTerm) 
 			);
 			setSetores(prev => ({
 				...prev,
@@ -109,8 +107,11 @@ export function useMainServidores() {
 		}
 
 		if (opcoesDeFiltro.checkboxFiltro === 'servidor') {
+            // --- ALTERAÇÃO E CORREÇÃO DE BUILD ---
+            // Filtra por nome OU secretaria_lotacao e previne erro de 'undefined'
 			const servidoresFiltrados = servidores.todosServidores.filter(servidor =>
-				servidor.nome.toLowerCase().includes(target.value.toLowerCase())
+				(servidor.nome || '').toLowerCase().includes(searchTerm) ||
+                (servidor.secretaria_lotacao || '').toLowerCase().includes(searchTerm)
 			);
 
 			setServidores(prev => ({
